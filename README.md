@@ -1,88 +1,149 @@
-<div align="center">
+<h1 align="center">PromptDiff</h1>
 
-# 🚀 PromptDiff
-
-<pre>
-     ___       ___
-    /   \     /   \
-   |  📄 |   |  📄 |  before / after
-    \___/     \___/
-       |   👓   |
-       |________|
-          |
-       DIFF → VERDICT
-</pre>
-
-**Compare prompt and instruction changes to identify what improved or degraded agent performance.**
+<p align="center"><em>A microscope for prompt edits, not a crystal ball.</em></p>
 
 <p align="center">
-  <a href="https://pypi.org/project/promptdiff/"><img src="https://img.shields.io/pypi/v/promptdiff?color=blue&label=PyPI" alt="PyPI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/yasirusman85/PromptDiff?color=green" alt="License"></a>
-  <a href=""><img src="https://img.shields.io/badge/python-3.8%2B-blue" alt="Python"></a>
-  <a href="https://github.com/yasirusman85/PromptDiff/stargazers"><img src="https://img.shields.io/github/stars/yasirusman85/PromptDiff?color=yellow" alt="Stars"></a>
-  <a href="https://github.com/yasirusman85/PromptDiff/network/members"><img src="https://img.shields.io/github/forks/yasirusman85/PromptDiff" alt="Forks"></a>
-  <a href="https://github.com/yasirusman85/PromptDiff/issues"><img src="https://img.shields.io/github/issues/yasirusman85/PromptDiff?color=red" alt="Issues"></a>
-  <a href="https://github.com/yasirusman85/PromptDiff/pulls"><img src="https://img.shields.io/github/issues-pr/yasirusman85/PromptDiff?color=orange" alt="PRs"></a>
+  <a href="https://github.com/yasirusman85/PromptDiff/stargazers"><img src="https://img.shields.io/github/stars/yasirusman85/PromptDiff?style=flat-square&color=111111&label=stars" alt="GitHub stars"></a>
 </p>
 
-</div>
+<p align="center"><strong>Diffs two prompt versions and scores how the agent's outputs changed.</strong><br><sub>Standard library only. No API key. No network calls.</sub></p>
 
 ---
 
-## 🎯 You know the problem.
+You tweak a system prompt. "Be more concise." Then "Reply in French." Then "Never hallucinate." The agent answers differently each time. Better? Worse? You have two text files and a feeling.
 
-You tweak a system prompt. "Be more concise." "Reply in French." "Never hallucinate." The agent changes — but did it get better or worse? PromptDiff is the microscope for prompt engineering. Diff two prompt versions line by line, word by word, character by character. Then score the performance impact with before/after evaluation results and get a verdict: improved, degraded, or neutral.
-
----
-
-## 📊 Numbers
-
-- **3 diff levels** — line, word, and character
-- **1 similarity score** — 0.0 to 1.0 via difflib
-- **3 verdicts** — `improved`, `degraded`, `neutral`
-- **0 dependencies** — standard library only
+PromptDiff shows exactly what changed between two prompt versions, and scores what that change did to the outputs.
 
 ---
 
-## ✨ What it does
+## Before / after
 
-PromptDiff helps AI engineers and prompt designers measure the impact of prompt changes. See exactly what was added, removed, or changed at line, word, and character level. Then score performance impact using before/after evaluation results to get an improved, degraded, or neutral verdict — so you ship prompt changes with confidence, not guesswork.
+Two prompt versions. Without a tool, you find the change by eye.
 
----
+```text
+# v1.txt
+You are a helpful assistant.
+Be concise.
 
-## 🚀 Features
-
-| Feature | What it gives you |
-|---------|-------------------|
-| 🔍 **Line-level diff** | Added, removed, and changed lines between prompt versions |
-| 🔤 **Character-level diff** | Opcodes for precise character-level changes |
-| 📊 **Similarity score** | 0–1 score using `difflib.SequenceMatcher` |
-| 🧩 **Word-level tracking** | Added and removed word lists |
-| ⚖️ **Performance scoring** | Exact match change, semantic similarity change, length change, drift score |
-| 🏁 **Verdict** | `improved`, `degraded`, or `neutral` |
-| 💻 **CLI** | `compare` and `score` subcommands |
-| 📦 **Simple API** | `to_dict()` and `summary()` on every result |
-| 🧪 **Zero dependencies** | Stdlib only |
-
----
-
-## 🛠 Installation
-
-```bash
-pip install promptdiff
+# v2.txt
+You are a helpful assistant.
+Be concise.
+Never hallucinate.
 ```
 
-Or from source:
+With PromptDiff:
+
+```bash
+python -m promptdiff.cli compare v1.txt v2.txt
+```
+
+```json
+{
+  "added_lines": [
+    "Never hallucinate."
+  ],
+  "removed_lines": [],
+  "changed_lines": [],
+  "char_diff": "insert:|\nNever hallucinate.",
+  "similarity": 0.8080808080808081,
+  "word_added": [
+    "Never",
+    "hallucinate."
+  ],
+  "word_removed": []
+}
+added=1 removed=0 changed=0 similarity=0.81
+```
+
+The JSON is the full diff. The last line is the summary. (The example files have no trailing newline, which is why the similarity is 0.81.)
+
+Adding a verdict needs the outputs. Save the prompts and a set of `[input, output]` pairs for each version:
+
+```bash
+python -m promptdiff.cli score en.txt fr.txt before.json after.json
+```
+
+With `en.txt` = `Reply in English.`, `fr.txt` = `Reply in French.`, `before.json` = `[["What is 2+2?", "4"], ["What is 3+3?", "6"]]`, and `after.json` = `[["What is 2+2?", "4"], ["What is 3+3?", ""]]`:
+
+```json
+{
+  "verdict": "degraded",
+  "exact_match_change": -0.5,
+  "semantic_similarity_change": 0.0,
+  "length_change": -0.5,
+  "drift_score": 0.5,
+  "details": {
+    "before_exact_match": 1.0,
+    "after_exact_match": 0.5,
+    "before_semantic_similarity": 0.0,
+    "after_semantic_similarity": 0.0,
+    "before_avg_length": 1.0,
+    "after_avg_length": 0.5
+  }
+}
+```
+
+One output went blank, so the verdict is `degraded`.
+
+---
+
+## How it works
+
+`compare` runs four passes over the two prompt texts:
+
+1. **Line diff.** Both texts go through `splitlines()` and a `difflib.SequenceMatcher`. Inserted lines go to `added_lines`, deleted lines to `removed_lines`, and replaced blocks to `changed_lines` as `before -> after`.
+2. **Word diff.** The same matcher runs over whitespace-split words. It fills `word_added` and `word_removed`.
+3. **Character diff.** The same matcher runs over raw characters. Each changed span is written as `tag:before|after`.
+4. **Similarity.** `SequenceMatcher.ratio()` over the full texts, from 0.0 to 1.0.
+
+`score` compares two result sets and reports these fields:
+
+| Field | Meaning |
+|-------|---------|
+| `exact_match_change` | After minus before, for the share of outputs that are not blank after `strip()`. |
+| `semantic_similarity_change` | After minus before, for the average `difflib` ratio between each input and its output. |
+| `length_change` | After minus before, for the average output length in characters. |
+| `drift_score` | `abs(exact_match_change) + abs(semantic_similarity_change)`. |
+| `verdict` | `improved`, `degraded` or `neutral`. See below. |
+
+The verdict uses only the first two changes:
+
+- `improved` if `exact_match_change` or `semantic_similarity_change` is above `0.1`.
+- `degraded` if either one is below `-0.1`.
+- `neutral` otherwise.
+
+The `improved` check runs first. If one metric rose and the other fell, the verdict is `improved`. `length_change` and `drift_score` do not affect the verdict.
+
+---
+
+## Install
+
+There is no package metadata. No `setup.py`, no `pyproject.toml`, no published package. Clone the repo and run it in place:
 
 ```bash
 git clone https://github.com/yasirusman85/PromptDiff.git
 cd PromptDiff
-pip install -e .
+python -m promptdiff.cli --help
 ```
+
+`requirements.txt` is empty, so there is nothing else to install. Tests run with `python -m pytest`. The code was run on Python 3.11.
+
+That was it.
 
 ---
 
-## ⚡ Quick start
+## Usage
+
+| Command | What it does |
+|---------|--------------|
+| `python -m promptdiff.cli compare <before_file> <after_file>` | Prints the diff as JSON, then a one-line summary. |
+| `python -m promptdiff.cli score <before_prompt> <after_prompt> <before_results_json> <after_results_json>` | Prints the verdict and metrics as JSON. |
+
+Both prompt arguments are plain text files, read as UTF-8. Each results file is a JSON list of `[input, output]` pairs. The only option is `-h` / `--help`.
+
+There is no `promptdiff` command and `python -m promptdiff` does not run. Use `promptdiff.cli`.
+
+### Python API
 
 ```python
 from promptdiff import PromptDiff, PerformanceScorer
@@ -91,127 +152,46 @@ diff = PromptDiff().compare(
     "You are a helpful assistant.\nBe concise.",
     "You are a helpful assistant.\nBe concise.\nNever hallucinate.",
 )
-
 print(diff.summary())
-# added=1 removed=0 changed=0 similarity=0.93
+# added=1 removed=0 changed=0 similarity=0.81
 
-print(diff.to_dict())
-```
-
-```python
 scored = PerformanceScorer().score(
     "Reply in English.",
     "Reply in French.",
     [("Hello", "Hello"), ("Bye", "Bye")],
     [("Hello", "Bonjour"), ("Bye", "Au revoir")],
 )
-
 print(scored.verdict)
-# improved | degraded | neutral
+# degraded
 ```
 
----
+| Class | Method | Returns |
+|-------|--------|---------|
+| `PromptDiff` | `compare(before, after)` | `DiffResult` |
+| `DiffResult` | `to_dict()` | The diff as a dictionary. |
+| `DiffResult` | `summary()` | The one-line summary. |
+| `PerformanceScorer` | `score(before_prompt, after_prompt, before_results, after_results)` | `ScoredDiff` |
 
-## 📋 Example diff output (JSON)
-
-```json
-{
-  "added_lines": ["Never hallucinate."],
-  "removed_lines": [],
-  "changed_lines": [],
-  "char_diff": "insert:|Never hallucinate.",
-  "similarity": 0.928,
-  "word_added": ["Never", "hallucinate."],
-  "word_removed": []
-}
-```
+`ScoredDiff` has the fields from the table above, plus `before_prompt`, `after_prompt` and `details`. Everything is importable from `promptdiff`.
 
 ---
 
-## 🔀 Comparison flow
+## FAQ
 
-```mermaid
-graph TD
-    A[Before Prompt] --> D[PromptDiff.compare]
-    B[After Prompt] --> D
-    D --> E[Line Diff]
-    D --> F[Word Diff]
-    D --> G[Char Diff]
-    D --> H[Similarity Score]
-    E --> I[DiffResult]
-    F --> I
-    G --> I
-    H --> I
-    I --> J[to_dict() / summary()]
-```
+**Does it need a network connection or an API key?**
+No. It reads local files and uses only the standard library. It does not call your model. You run the agent yourself and save the outputs as JSON.
+
+**Is the similarity score semantic?**
+No. It is a `difflib` string ratio. The "semantic" field in `score` is the same kind of ratio, applied to each input and its output. There are no embeddings.
+
+**Does `neutral` mean the prompt change did nothing?**
+It means neither the exact-match share nor the similarity moved by more than 0.1. Length and drift can still have changed. Check the `details` block before you trust it.
+
+**Does `score` exit with an error when the verdict is `degraded`?**
+No. The exit code is 0 whenever the files parse. Read the `verdict` field in the output if you want to gate on it.
 
 ---
 
-## 💻 CLI usage
+## License
 
-```bash
-# Diff two prompt files
-promptdiff compare prompts/v1.txt prompts/v2.txt
-
-# Score performance impact
-promptdiff score prompts/v1.txt prompts/v2.txt results/before.json results/after.json
-```
-
-Example `results/before.json`:
-
-```json
-[["What is 2+2?", "4"], ["What is 3+3?", "6"]]
-```
-
----
-
-## 📖 API reference
-
-| Class | Method | Description |
-|-------|--------|-------------|
-| `PromptDiff` | `compare(before, after)` | Returns `DiffResult` with added/removed/changed lines, char diff, similarity, word changes |
-| `DiffResult` | `to_dict()` | Serializes the diff to a dictionary |
-| `DiffResult` | `summary()` | Human-readable one-line summary |
-| `PerformanceScorer` | `score(before_prompt, after_prompt, before_results, after_results)` | Returns `ScoredDiff` with verdict |
-
-`ScoredDiff` fields: `exact_match_change`, `semantic_similarity_change`, `length_change`, `drift_score`, `verdict`.
-
----
-
-## 🗺 Roadmap
-
-- [ ] Semantic similarity with embeddings (sentence-transformers)
-- [ ] HTML diff report output
-- [ ] GitHub Action for prompt change CI
-- [ ] Regression test suite for prompts
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Open an issue or submit a pull request.
-
-1. Fork the repo
-2. Create your feature branch (`git checkout -b feature/foo`)
-3. Commit your changes (`git commit -m "feat: add foo"`)
-4. Push to the branch (`git push origin feature/foo`)
-5. Open a Pull Request
-
----
-
-## ❓ FAQ
-
-**Do I need evaluation results?**
-No. Use `PromptDiff.compare()` for a pure text diff. Add `PerformanceScorer.score()` when you have before/after evaluation results to measure impact.
-
-**What similarity algorithm?**
-`difflib.SequenceMatcher` — no external dependencies, deterministic and fast.
-
-**What verdicts are possible?**
-`improved`, `degraded`, or `neutral`, based on the drift score computed from exact match, semantic similarity, and length change.
-
----
-
-## 📄 License
-
-MIT © [yasirusman85](https://github.com/yasirusman85)
+No license file yet. Until one is added, assume all rights are reserved.

@@ -1,4 +1,19 @@
+<div align="center">
+
 # 🚀 PromptDiff
+
+<pre>
+     ___       ___
+    /   \     /   \
+   |  📄 |   |  📄 |  before / after
+    \___/     \___/
+       |   👓   |
+       |________|
+          |
+       DIFF → VERDICT
+</pre>
+
+**Compare prompt and instruction changes to identify what improved or degraded agent performance.**
 
 <p align="center">
   <a href="https://pypi.org/project/promptdiff/"><img src="https://img.shields.io/pypi/v/promptdiff?color=blue&label=PyPI" alt="PyPI"></a>
@@ -10,31 +25,48 @@
   <a href="https://github.com/yasirusman85/PromptDiff/pulls"><img src="https://img.shields.io/github/issues-pr/yasirusman85/PromptDiff?color=orange" alt="PRs"></a>
 </p>
 
-**Compare prompt and instruction changes to identify what improved or degraded agent performance.** ✨
+</div>
 
 ---
 
-## What it does
+## 🎯 You know the problem.
 
-PromptDiff helps AI engineers and prompt designers measure the impact of prompt changes. Diff two prompt versions to see exactly what was added, removed, or changed at line, word, and character level. Then score performance impact using before/after evaluation results to get an improved, degraded, or neutral verdict.
-
----
-
-## Features
-
-- 🔍 Line-level diff of prompt changes (added, removed, changed)
-- 🔤 Character-level diff with opcodes
-- 📊 Similarity score (0-1) using difflib
-- 🧩 Word-level added/removed tracking
-- ⚖️ Performance scoring: exact match rate change, semantic similarity change, length change, drift score
-- 🏁 Verdict: improved, degraded, or neutral
-- 💻 CLI with `compare` and `score` subcommands
-- 📦 Simple Python API with `to_dict()` and `summary()`
-- 🧪 Zero dependencies (stdlib only)
+You tweak a system prompt. "Be more concise." "Reply in French." "Never hallucinate." The agent changes — but did it get better or worse? PromptDiff is the microscope for prompt engineering. Diff two prompt versions line by line, word by word, character by character. Then score the performance impact with before/after evaluation results and get a verdict: improved, degraded, or neutral.
 
 ---
 
-## Installation
+## 📊 Numbers
+
+- **3 diff levels** — line, word, and character
+- **1 similarity score** — 0.0 to 1.0 via difflib
+- **3 verdicts** — `improved`, `degraded`, `neutral`
+- **0 dependencies** — standard library only
+
+---
+
+## ✨ What it does
+
+PromptDiff helps AI engineers and prompt designers measure the impact of prompt changes. See exactly what was added, removed, or changed at line, word, and character level. Then score performance impact using before/after evaluation results to get an improved, degraded, or neutral verdict — so you ship prompt changes with confidence, not guesswork.
+
+---
+
+## 🚀 Features
+
+| Feature | What it gives you |
+|---------|-------------------|
+| 🔍 **Line-level diff** | Added, removed, and changed lines between prompt versions |
+| 🔤 **Character-level diff** | Opcodes for precise character-level changes |
+| 📊 **Similarity score** | 0–1 score using `difflib.SequenceMatcher` |
+| 🧩 **Word-level tracking** | Added and removed word lists |
+| ⚖️ **Performance scoring** | Exact match change, semantic similarity change, length change, drift score |
+| 🏁 **Verdict** | `improved`, `degraded`, or `neutral` |
+| 💻 **CLI** | `compare` and `score` subcommands |
+| 📦 **Simple API** | `to_dict()` and `summary()` on every result |
+| 🧪 **Zero dependencies** | Stdlib only |
+
+---
+
+## 🛠 Installation
 
 ```bash
 pip install promptdiff
@@ -50,7 +82,7 @@ pip install -e .
 
 ---
 
-## Quick start
+## ⚡ Quick start
 
 ```python
 from promptdiff import PromptDiff, PerformanceScorer
@@ -80,7 +112,7 @@ print(scored.verdict)
 
 ---
 
-## Example diff output (JSON)
+## 📋 Example diff output (JSON)
 
 ```json
 {
@@ -96,7 +128,7 @@ print(scored.verdict)
 
 ---
 
-## Comparison flow
+## 🔀 Comparison flow
 
 ```mermaid
 graph TD
@@ -115,7 +147,7 @@ graph TD
 
 ---
 
-## CLI usage
+## 💻 CLI usage
 
 ```bash
 # Diff two prompt files
@@ -133,10 +165,10 @@ Example `results/before.json`:
 
 ---
 
-## API reference
+## 📖 API reference
 
 | Class | Method | Description |
-|---|---|---|
+|-------|--------|-------------|
 | `PromptDiff` | `compare(before, after)` | Returns `DiffResult` with added/removed/changed lines, char diff, similarity, word changes |
 | `DiffResult` | `to_dict()` | Serializes the diff to a dictionary |
 | `DiffResult` | `summary()` | Human-readable one-line summary |
@@ -146,7 +178,7 @@ Example `results/before.json`:
 
 ---
 
-## Roadmap
+## 🗺 Roadmap
 
 - [ ] Semantic similarity with embeddings (sentence-transformers)
 - [ ] HTML diff report output
@@ -155,7 +187,7 @@ Example `results/before.json`:
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
 Contributions are welcome! Open an issue or submit a pull request.
 
@@ -167,8 +199,19 @@ Contributions are welcome! Open an issue or submit a pull request.
 
 ---
 
-## License
+## ❓ FAQ
 
-MIT © [yasirusman85](https://github.com/yasirusman85)
+**Do I need evaluation results?**
+No. Use `PromptDiff.compare()` for a pure text diff. Add `PerformanceScorer.score()` when you have before/after evaluation results to measure impact.
+
+**What similarity algorithm?**
+`difflib.SequenceMatcher` — no external dependencies, deterministic and fast.
+
+**What verdicts are possible?**
+`improved`, `degraded`, or `neutral`, based on the drift score computed from exact match, semantic similarity, and length change.
 
 ---
+
+## 📄 License
+
+MIT © [yasirusman85](https://github.com/yasirusman85)
